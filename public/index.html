@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nebula Browse</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="/uv/uv.bundle.js" defer></script>
+  <script src="/uv/uv.config.js" defer></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Nebula Browse</h1>
+    <p>Enter a URL or search query below</p>
+    <form id="proxy-form">
+      <input
+        id="proxy-address"
+        type="text"
+        placeholder="Search DuckDuckGo or type a URL (e.g., example.com)"
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Go</button>
+    </form>
+    <div id="error-msg"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("proxy-form");
+    const address = document.getElementById("proxy-address");
+    const errorMsg = document.getElementById("error-msg");
+
+    function formatInput(input) {
+      input = input.trim();
+      if (/^https?:\/\//i.test(input)) return input;
+      if (input.includes(".") && !input.includes(" ")) return "https://" + input;
+      return "https://duckduckgo.com" + encodeURIComponent(input);
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = "";
+
+      try {
+        await navigator.serviceWorker.register("/uv/sw.js", {
+          scope: __uv$config.prefix,
+        });
+        const url = formatInput(address.value);
+        window.location.href = __uv$config.prefix + __uv$config.encodeUrl(url);
+      } catch (err) {
+        errorMsg.textContent = "Failed to initialize proxy service worker: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
